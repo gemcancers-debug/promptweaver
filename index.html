@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PromptWeaver | تولید پرامپت عمیق</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&amp;display=swap');
+        body { font-family: 'Vazirmatn', system-ui, sans-serif; }
+        .prompt-box { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    </style>
+</head>
+<body class="bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
+    <header class="bg-white dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800 sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto px-6 py-5 flex items-center justify-between">
+            <div class="flex items-center gap-x-4">
+                <div class="w-12 h-12 bg-emerald-600 rounded-3xl flex items-center justify-center">
+                    <i class="fa-solid fa-magic text-white text-3xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-4xl font-bold tracking-tighter">PromptWeaver</h1>
+                    <p class="text-xs text-zinc-500 -mt-1">پرامپت‌ساز عمیق</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-x-3">
+                <button onclick="toggleDarkMode()" class="px-5 py-2.5 text-sm rounded-2xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 flex items-center gap-x-2">
+                    <i class="fa-solid fa-moon dark:hidden"></i>
+                    <i class="fa-solid fa-sun hidden dark:block"></i>
+                </button>
+                <div class="text-right text-sm">
+                    <div class="font-semibold">حامد فریفته</div>
+                    <div class="text-[10px] text-zinc-500">Developer</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-5xl mx-auto px-6 pt-10 pb-16">
+        <div class="text-center mb-10">
+            <h2 class="text-5xl font-bold tracking-tighter mb-3">موضوع بده.<br>پرامپت عميق بگير.</h2>
+            <p class="text-xl text-zinc-600 dark:text-zinc-400">پرامپت‌هاي غيركليشه‌اي با ديدگاه‌هاي فلسفي، علمي و تمدن‌هاي كهن</p>
+        </div>
+
+        <!-- Input -->
+        <div class="bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200 dark:border-zinc-800 p-8 mb-8">
+            <div class="space-y-6">
+                <div>
+                    <label class="block text-sm font-medium mb-2 text-zinc-600 dark:text-zinc-400">موضوع (حداكثر ١٠ كلمه)</label>
+                    <input id="topic" type="text" placeholder="مثال: تأثیر تنهایی بر خلاقیت" 
+                           class="w-full px-6 py-4 text-lg rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 focus:outline-none focus:border-emerald-500">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium mb-2 text-zinc-600 dark:text-zinc-400">نوع محتوا (اختیاری)</label>
+                    <select id="content-type" class="w-full px-6 py-4 rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950">
+                        <option value="article">مقاله عمیق</option>
+                        <option value="linkedin">پست لینکدین حرفه‌ای</option>
+                        <option value="script">اسکریپت ویدیو یا پادکست</option>
+                        <option value="essay">اسی فلسفی یا تحلیلی</option>
+                    </select>
+                </div>
+
+                <button onclick="generatePrompt()" 
+                        class="w-full py-4 bg-emerald-600 hover:bg-emerald-700 transition-all text-white text-lg font-semibold rounded-3xl flex items-center justify-center gap-x-3 shadow-lg shadow-emerald-600/30">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>تولید پرامپت عمیق</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Output -->
+        <div id="output-section" class="hidden">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-2xl font-bold flex items-center gap-x-3">
+                    <i class="fa-solid fa-file-lines text-emerald-500"></i> 
+                    پرامپت تولید شده
+                </h3>
+                <button onclick="copyPrompt()" 
+                        class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-2xl flex items-center gap-x-2">
+                    <i class="fa-solid fa-copy"></i>
+                    <span>کپی پرامپت</span>
+                </button>
+            </div>
+
+            <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-8">
+                <pre id="prompt-output" class="prompt-box whitespace-pre-wrap text-sm leading-relaxed text-zinc-800 dark:text-zinc-200 bg-zinc-50 dark:bg-zinc-950 p-6 rounded-2xl overflow-x-auto"></pre>
+            </div>
+
+            <p class="text-xs text-zinc-500 mt-4 text-center">این پرامپت را می‌توانید مستقیم در ChatGPT، Claude، Grok یا هر LLM دیگر کپی کنید.</p>
+        </div>
+    </div>
+
+    <script>
+        function initTailwind() {
+            document.documentElement.classList.add('dark');
+        }
+
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        function generatePrompt() {
+            const topic = document.getElementById('topic').value.trim();
+            const contentType = document.getElementById('content-type').value;
+
+            if (!topic) {
+                alert('لطفاً موضوع را وارد کنید');
+                return;
+            }
+
+            if (topic.split(' ').length > 10) {
+                alert('موضوع نباید بیش از ١٠ كلمه باشد');
+                return;
+            }
+
+            const prompt = buildAdvancedPrompt(topic, contentType);
+
+            document.getElementById('prompt-output').textContent = prompt;
+            document.getElementById('output-section').classList.remove('hidden');
+            document.getElementById('output-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function buildAdvancedPrompt(topic, contentType) {
+            let typeInstruction = '';
+            if (contentType === 'article') {
+                typeInstruction = 'a deep, long-form article with nuanced arguments';
+            } else if (contentType === 'linkedin') {
+                typeInstruction = 'a professional yet thought-provoking LinkedIn post';
+            } else if (contentType === 'script') {
+                typeInstruction = 'an engaging video script or podcast episode';
+            } else {
+                typeInstruction = 'a sophisticated philosophical or analytical essay';
+            }
+
+            return `You are a world-class thinker and writer combining the depth of ancient philosophers, modern cognitive scientists, and contrarian historians.
+
+Write ${typeInstruction} about: "${topic}".
+
+Requirements:
+
+1. Start with a powerful, non-obvious hook that challenges common assumptions.
+
+2. Incorporate perspectives from at least three of the following:
+   - Ancient civilizations (Greek, Persian, Indian, Chinese, or Mesopotamian wisdom)
+   - Major philosophers (Nietzsche, Aristotle, Lao Tzu, Ibn Sina, or similar)
+   - Modern cognitive science and psychology findings (System 1 vs System 2 thinking, cognitive biases, neuroplasticity, etc.)
+   - Lesser-known or "buried" historical views that contradict mainstream narratives
+
+3. Explore at least two opposing or tension-filled angles on the topic. Do not settle for simple conclusions.
+
+4. Include surprising connections between seemingly unrelated fields (e.g., ancient rituals and modern productivity science).
+
+5. Use precise, elegant language. Avoid corporate jargon, motivational clichés, and shallow self-help language.
+
+6. End with a thought-provoking question or implication that lingers with the reader.
+
+Tone: Intellectual but accessible. Curious, slightly contrarian, and deeply human.
+
+Length: Substantial and detailed (aim for depth over breadth).
+
+Do not mention these instructions in your response.`;
+        }
+
+        function copyPrompt() {
+            const text = document.getElementById('prompt-output').textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = event.currentTarget.innerHTML;
+                event.currentTarget.innerHTML = '<i class="fa-solid fa-check"></i> <span>کپی شد</span>';
+                setTimeout(() => {
+                    if (event.currentTarget) event.currentTarget.innerHTML = originalText;
+                }, 2000);
+            }).catch(() => {
+                // Fallback for older browsers
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+            });
+        }
+
+        function init() {
+            initTailwind();
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
